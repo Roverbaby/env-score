@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>環境衛生評分</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="環境評分"><meta name="theme-color" content="#b3261e">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1d1513,#f6efea);--soft:light-dark(#6a5b55,#bdaea6);--line:light-dark(#dcd3ce,#443a35);--card:light-dark(#f7f3f0,#221c19);
---office:#b3261e;--toilet:#0b67a8;--garden:#2f7a35;--room:#6b3f8a;--order:#8a4b12;--gold:#f6c445;--main:light-dark(#b3261e,#c93a30);--bad:light-dark(#a3180f,#ff9b90)}
+:root{--bg:#fff;--ink:#1d1513;--soft:#6a5b55;--line:#dcd3ce;--card:#f7f3f0;
+--office:#b3261e;--toilet:#0b67a8;--garden:#2f7a35;--room:#6b3f8a;--order:#8a4b12;--gold:#f6c445;--main:#b3261e;--bad:#a3180f}
+@supports (color:light-dark(red,red)){:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1d1513,#f6efea);--soft:light-dark(#6a5b55,#bdaea6);--line:light-dark(#dcd3ce,#443a35);--card:light-dark(#f7f3f0,#221c19);--main:light-dark(#b3261e,#c93a30);--bad:light-dark(#a3180f,#ff9b90)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -27,12 +28,13 @@ input[type=text],input[type=date],input[type=number],select{font:inherit;color:v
 .maze{position:relative;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:88px;border-radius:16px;margin:14px 0;padding:0}.maze svg{position:absolute;inset:0;width:100%;height:100%}.maze path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .maze>*:not(svg){position:relative;place-self:center;width:70px;height:62px;min-height:0;padding:2px;border-radius:14px;text-align:center;line-height:1.2;display:grid;place-content:center}.maze button{background:var(--bg);border:2px solid #fff}.maze b{display:block;font-size:20px}.maze span{font-size:13px}
 .maze .ok{background:var(--gold);color:#1d1513;border-color:var(--gold)}.maze .here{outline:4px solid var(--gold);outline-offset:2px}.maze .gate{color:#fff;background:#000000a6;font-weight:700;font-size:17px}
+.maze .end{background:var(--main);color:#fff;border-color:var(--gold);font-size:14px;width:78px}
 .crumb{font-weight:700;margin:4px 0 10px}
 .item{border-bottom:1.5px solid var(--line);padding:18px 0}.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.top h2{margin:0}
 .val{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.val.none{font-size:18px;color:var(--soft);font-weight:500;flex:none}
 .slide{display:grid;grid-template-columns:52px 1fr 52px;gap:12px;align-items:center;margin:10px 0 4px}.slide button{font-size:24px;padding:0}input[type=range]{width:100%;height:44px;accent-color:var(--main);margin:0}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.nums button{padding:0;border-radius:8px}
-.codes{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-bottom:12px}.codes button{text-align:left}
+.codes{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 4px),230px),1fr));margin-bottom:12px}.codes button{text-align:left;padding:8px 10px;line-height:1.35;overflow-wrap:anywhere}
 .photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.photos figure{margin:0;width:104px;font-size:13px}.photos img{width:104px;height:104px;object-fit:cover;border-radius:10px;display:block;background:var(--card)}.photos button{width:100%;margin-top:4px;padding:0}
 .btn{display:inline-flex;align-items:center;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:3px solid var(--gold)}
 .msg{border-radius:10px;padding:10px 14px;background:var(--card);margin:10px 0}.err{color:var(--bad);font-weight:500}
@@ -48,6 +50,10 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);max-wid
 .pill{border-radius:99px}.pill.wait{background:var(--gold);color:#1d1513;border-color:var(--gold)}.pill.bad:not(.wait){border-color:var(--bad);color:var(--bad)}
 .done{background:#d9f2dc;color:#12401a;border-radius:16px;padding:20px;margin:12px 0}.done h1{margin:0 0 6px}#sent{font-size:18px;font-weight:700}
 #today li{padding:8px 0;border-top:1px solid var(--line)}#today ul{list-style:none;padding:0;margin:0}#today b+span{float:right}
+.act{position:sticky;bottom:0;background:var(--bg);margin-top:4px;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.ot{display:flex;gap:8px}.ot input[type=text]{flex:1}.ot .btn{flex:none}
+@media (max-width:600px),(max-height:820px){.hero:has(~.item) div{padding:8px 16px}.hero:has(~.item) h1{font-size:28px}.hero:has(~.item){align-items:stretch}.hero:has(~.item) svg{height:64px;width:auto;justify-self:end}
+header:has(~main .item){padding-block:8px}main:has(.item){padding-top:0;padding-bottom:24px}.item{padding:10px 0}.item .codes{margin-bottom:8px}.item .val:not(.none){font-size:30px}.item .slide{margin:4px 0 2px}.item h2{margin-bottom:6px}}
 </style></head><body>
 <header><b>環境衛生評分</b><button id="sync" class="pill">…</button></header>
 <main id="app"><p class="msg">載入中…</p></main>
@@ -221,7 +227,7 @@ function vLogin(){const ks=duty(),m=monday(today);if(ks.length===1)L.k=ks[0];ret
 function vSheets(){const rs=routes(D),half=rs.filter(r=>r.n<r.all);return `<p class="date">${full(D.date)}</p><h1>環境衛生評分中</h1><p>${esc(who(D))} ${esc(D.name)}<span class="soft">，${tm(D.loginAt)} 登入</span></p>
 <h2>${rs.length?'選下一條路線，或送出':'選一條路線'}</h2><div class="sheets">${['water','palace','star','room7','order7'].map(id=>{const s=S[id],r=rs.filter(x=>x.s.k===s.k);return `<button class="${s.k}" data-a="${s.teach?'fork':'route'}" data-v="${s.teach?s.k:id}">${ART[s.k]}<div><strong>${s.n}</strong>${s.teach?'七、八、九年級':s.sub}${r.length?`<br>${r.map(x=>`${s.teach?x.s.sub+(x.sl==null?'':SLOTS[x.sl][0])+' ':''}${x.n===x.all?'✓ 走完':`${x.n} / ${x.all} 班`}`).join('、')}`:''}</div></button>`}).join('')}</div>
 <p id="m" class="err" role="alert"></p>${half.length?`<p class="err">還沒走完，不能送出：</p><div class="row">${half.map(r=>`<button data-a="route" data-v="${r.s.id}" data-slot="${r.sl??''}">繼續 ${rName(r.s,r.sl)}（${r.n} / ${r.all}）</button>`).join('')}</div>`:''}
-<div class="row" style="margin-top:20px"><button class="go" data-a="review" ${rs.length&&!half.length?'':'disabled'}>看總表，準備送出</button><button data-a="quit">換人評分</button></div>
+<div class="row" style="margin-top:20px"><button class="go" data-a="review" ${rs.length&&!half.length?'':'disabled'}>完成今天的評分</button><button data-a="quit">換人評分</button></div>
 <p class="soft sm">秩序的時段走完就可以先送出，下一個時段再用同一台平板、同一個班級和號碼登入。</p><div id="q"></div>`}
 // 送出前的總表：個人資料＋每一班的分數
 function vReview(){return `<h1>送出前，再確認一次</h1><h2>你的資料</h2><dl class="me"><dt>日期</dt><dd>${full(D.date)}</dd><dt>班級</dt><dd>${D.k}班</dd><dt>號碼</dt><dd>${D.n}號</dd><dt>姓名</dt><dd>${esc(D.name)}</dd></dl><button data-a="me">修改我的資料</button>
@@ -236,16 +242,15 @@ const was=`${who(D)} ${D.name}`;Object.assign(D,{id,k:L.k,n:L.n,name:nm});const 
 function vFork(){const k=fork.k,l=SHEETS.filter(s=>s.k===k),s=l[0];return `<div class="hero ${k}"><div><h1>${s.n}</h1>${fork.s?S[fork.s].sub:''}</div>${ART[k]}</div>
 <h2>${fork.s?'現在評哪個時段？':'走哪個年級？'}</h2><div class="grid g3">${fork.s?slotsOf(fork.s,D.date).map(i=>`<button data-a="route" data-v="${fork.s}" data-slot="${i}">${SLOTS[i][0]}</button>`).join(''):l.map(x=>`<button data-a="${k==='order'?'grade':'route'}" data-v="${x.id}">${x.sub}</button>`).join('')}</div>
 <p style="margin-top:20px"><button data-a="${fork.s?'fork':'sheets'}" data-v="${k}">往回走</button></p>`}
-const five=(list,win)=>{const v=list.map(x=>x.t);return list.filter(x=>x.t!=null&&rank(x.t,v)<=win)};
 const nextTodo=after=>{const l=clsOf(S[sid]),i=l.indexOf(after)+1;return [...l.slice(i),...l.slice(0,i)].find(c=>!doneC(D,sid,c,slot))};
 const cols=()=>innerWidth>=760?7:4;
-function maze(){const s=S[sid],l=['入口',...clsOf(s),'出口'],n=cols(),rows=Math.ceil(l.length/n),pos=l.map((_,i)=>{const r=Math.floor(i/n),c=i%n;return[r%2?n-1-c:c,r]}),line=k=>pos.slice(0,k).map(([x,y],i)=>`${i?'L':'M'}${x+.5} ${y+.5}`).join('');
+function maze(){const s=S[sid],l=['開始',...clsOf(s),'結束'],fin=!nextTodo(0),n=cols(),rows=Math.ceil(l.length/n),pos=l.map((_,i)=>{const r=Math.floor(i/n),c=i%n;return[r%2?n-1-c:c,r]}),line=k=>pos.slice(0,k).map(([x,y],i)=>`${i?'L':'M'}${x+.5} ${y+.5}`).join('');
 const at2=i=>`${pos[i][0]+.5} ${pos[i][1]+.5}`,isDone=l.map(c=>typeof c==='string'||doneC(D,sid,c,slot)),gold=l.map((_,i)=>i&&isDone[i]&&isDone[i-1]?`M${at2(i-1)}L${at2(i)}`:'').join('')||'M0 0';
-return `<div class="maze ${s.k}" style="--c:${n}"><svg viewBox="0 0 ${n} ${rows}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(l.length)}" stroke="#0003" stroke-width="30"/><path d="${line(l.length)}" stroke="#fff9" stroke-width="3" stroke-dasharray="1 9"/><path d="${gold}" stroke="#f6c445" stroke-width="10"/></svg>${l.map((c,i)=>{const at=`style="grid-column:${pos[i][0]+1};grid-row:${pos[i][1]+1}"`;if(typeof c==='string')return `<div class="gate" ${at}>${c}</div>`;const d=doneC(D,sid,c,slot),g=groupOf(s,c);return `<button data-a="cls" data-v="${c}" ${at} class="${d?'ok':''} ${!d&&anyC(D,sid,c,slot)?'here':''}"><b>${c}</b><span>${d?sgn(part(c)):filled(D,sid,c,slot)?'待確認':anyC(D,sid,c,slot)?'評一半':g.t?g.t.slice(0,2):'未評'}</span></button>`}).join('')}</div>`}
+return `<div class="maze ${s.k}" style="--c:${n}"><svg viewBox="0 0 ${n} ${rows}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(l.length)}" stroke="#0003" stroke-width="30"/><path d="${line(l.length)}" stroke="#fff9" stroke-width="3" stroke-dasharray="1 9"/><path d="${gold}" stroke="#f6c445" stroke-width="10"/></svg>${l.map((c,i)=>{const at=`style="grid-column:${pos[i][0]+1};grid-row:${pos[i][1]+1}"`;if(typeof c==='string')return i&&fin?`<button class="gate end" data-a="review" ${at}>完成今天<br>的評分</button>`:`<div class="gate" ${at}>${c}</div>`;const d=doneC(D,sid,c,slot),g=groupOf(s,c);return `<button data-a="cls" data-v="${c}" ${at} class="${d?'ok':''} ${!d&&anyC(D,sid,c,slot)?'here':''}"><b>${c}</b><span>${d?sgn(part(c)):filled(D,sid,c,slot)?'待確認':anyC(D,sid,c,slot)?'評一半':g.t?g.t.slice(0,2):'未評'}</span></button>`}).join('')}</div>`}
 const part=c=>need(sid,c,D.date,slot).reduce((a,it)=>a+(ent(D,sid,c)?.v[it.i]||0),0);
 function vSheet(){const s=S[sid],nx=nextTodo(0),l=clsOf(s),n=l.filter(c=>doneC(D,sid,c,slot)).length,on=l.some(c=>anyC(D,sid,c,slot));return `<h1>${rName(s,slot)}</h1><p>${s.teach?'':s.sub+'，'}每項 ±${s.max} 分，已走過 ${n} / ${l.length} 班。<b>不用照順序，點哪一班就評哪一班。</b>${s.id==='star'?'A組掃落葉，B組樓梯、地板。':''}</p>${maze()}
-${nx?`<button class="go" data-a="cls" data-v="${nx}">${on?'繼續評':'從入口出發：'} ${nx}班</button>`:`<p class="date">這條路線走完了</p>${slot==null?s.groups.filter(g=>g.win).map(g=>`<p class="msg">${g.t||''}最高分 ${g.win} 班：<b>${five(g.cls.map(c=>({c,t:part(c)})),g.win).map(x=>`${x.c}（${sgn(x.t)}）`).join('、')}</b></p>`).join(''):''}<button class="go" data-a="sheets">走出出口</button>`}
-${s.tip?`<p class="msg sm">${s.tip}</p>`:''}<div class="row" style="margin-top:14px">${nx?'<button data-a="sheets">回到路線選擇</button>':''}${on&&nx?'<button data-a="drop">放棄這條路線</button>':''}</div>`}
+${nx?`<button class="go" data-a="cls" data-v="${nx}">${on?'繼續評':'開始評'} ${nx}班</button>`:`<div class="row"><button class="go" data-a="review">完成今天的評分</button><button data-a="sheets" style="min-height:54px">再走別條路線</button></div>`}
+${s.tip&&nx?`<p class="msg sm">${s.tip}</p>`:''}<div class="row" style="margin-top:14px">${nx?'<button data-a="sheets">回到路線選擇</button>':''}${on&&nx?'<button data-a="drop">放棄這條路線</button>':''}</div>`}
 const cur=()=>D.sheets[sid][cid];
 function vItem(it){const x=cur(),v=x.v[it.i],M=S[sid].max;return `<section class="item" data-i="${it.i}"><div class="top"><h2>${it.n}</h2><span class="val ${v==null?'none':''}">${v==null?'尚未評分':sgn(v)}</span></div>
 <div class="slide"><button data-a="step" data-v="-0.5" aria-label="減 0.5 分">−</button><input type="range" id="r${it.i}" min="${-M}" max="${M}" step="0.5" value="${v??0}" aria-label="${it.n}分數"><button data-a="step" data-v="0.5" aria-label="加 0.5 分">+</button></div>
@@ -255,10 +260,9 @@ const isOther=(s,k)=>s.codes.some(([a,b])=>a===k&&b==='其他');
 const showOther=(s,x)=>x.codes.some(k=>isOther(s,k))||!s.codes.some(c=>c[1]==='其他');
 const pics=(ph,del)=>ph.length?`<div class="photos">${ph.map((p,j)=>`<figure><img src="${P.src(p.id)}" data-pid="${esc(p.id)}" alt="${tm(p.at)} 拍的照片" data-a="zoom" loading="lazy">${tm(p.at)}${del?`<button data-a="delpic" data-v="${j}">移除</button>`:''}</figure>`).join('')}</div>`:'';
 function vCodes(){const s=S[sid],x=cur();return `<section class="item" id="codes"><h2 style="margin-top:0">缺點代碼</h2><div class="codes">${s.codes.map(([k,t])=>`<button data-a="code" data-v="${k}" aria-pressed="${x.codes.includes(k)}"><b>${k}</b> ${t}</button>`).join('')}</div>
-${showOther(s,x)?`<p><input type="text" id="oth" maxlength="200" placeholder="其他原因，請寫清楚" aria-label="其他原因" value="${esc(x.other)}"></p>`:''}
-<label class="btn">拍照<input type="file" id="pic" accept="image/*" capture="environment" aria-label="拍照"></label><p id="pm" class="err sm" role="status"></p>${pics(x.photos,true)}</section>`}
+<div class="ot">${showOther(s,x)?`<input type="text" id="oth" maxlength="200" placeholder="其他原因，請寫清楚" aria-label="其他原因" value="${esc(x.other)}">`:''}<label class="btn">拍照<input type="file" id="pic" accept="image/*" capture="environment" aria-label="拍照"></label></div><p id="pm" class="err sm" role="status"></p>${pics(x.photos,true)}</section>`}
 function vClass(){const s=S[sid],g=groupOf(s,cid),l=clsOf(s);return `<p class="crumb">${rName(s,slot)}，已確認 ${l.filter(c=>doneC(D,sid,c,slot)).length} / ${l.length} 班</p><div class="hero ${s.k}"><div><h1>${cid}班</h1>${g.t||nameOf(s)}</div>${ART[s.k]}</div>
-${need(sid,cid,D.date,slot).map(vItem).join('')}${vCodes()}<p class="date">合計 <span id="tot">${sgn(part(cid))}</span></p><p id="m" class="err" role="alert"></p><div class="row" style="margin-top:12px"><button class="go" data-a="fwd">評完了，確認這一班</button><button data-a="map" style="min-height:54px">先跳到別班</button></div>`}
+${need(sid,cid,D.date,slot).map(vItem).join('')}${vCodes()}<p class="date">合計 <span id="tot">${sgn(part(cid))}</span></p><p id="m" class="err" role="alert"></p><div class="row act"><button class="go" data-a="fwd">評完了，確認這一班</button><button data-a="map" style="min-height:54px">先跳到別班</button></div>`}
 function vDone(){return `<div class="done"><h1>評分完成，謝謝你</h1><p id="sent" role="status"></p></div><p>${esc(who(D))} ${esc(D.name)}，${tm(D.updatedAt||D.submittedAt)} 送出</p>${routes(D).map(r=>`<p><span class="tag ${r.s.k}">${rName(r.s,r.sl)}</span> ${r.n} 班</p>`).join('')}
 <div class="row" style="margin-top:18px"><button class="go" data-a="next">換下一位評分</button><button data-a="sheets">走下一條路線或修改</button></div>`}
 
