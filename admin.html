@@ -34,7 +34,9 @@ input[type=text],input[type=date],input[type=number],select{font:inherit;color:v
 .val{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.val.none{font-size:18px;color:var(--soft);font-weight:500;flex:none}
 .slide{display:grid;grid-template-columns:52px 1fr 52px;gap:12px;align-items:center;margin:10px 0 4px}.slide button{font-size:24px;padding:0}input[type=range]{width:100%;height:44px;accent-color:var(--main);margin:0}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.nums button{padding:0;border-radius:8px}
-.codes{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 4px),230px),1fr));margin-bottom:12px}.codes button{text-align:left;padding:8px 10px;line-height:1.35;overflow-wrap:anywhere}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.codes button{flex:1 1 100%;text-align:center;padding:2px;font-size:15px;line-height:1.25}.codes .s3{flex-basis:calc(33.3% - 5px)}.codes .s2{flex-basis:calc(50% - 3px)}
+@media (max-width:389px){.codes button{font-size:14px}}
+@media (min-width:700px){.codes button{font-size:17px}.codes .s2{flex-basis:calc(33.3% - 5px)}.codes .s1{flex-basis:calc(50% - 3px)}}
 .photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.photos figure{margin:0;width:104px;font-size:13px}.photos img{width:104px;height:104px;object-fit:cover;border-radius:10px;display:block;background:var(--card)}.photos button{width:100%;margin-top:4px;padding:0}
 .btn{display:inline-flex;align-items:center;position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.btn:focus-within{outline:3px solid var(--gold)}
 .msg{border-radius:10px;padding:10px 14px;background:var(--card);margin:10px 0}.err{color:var(--bad);font-weight:500}
@@ -119,7 +121,7 @@ const SHEETS=[
  groups:[{win:5,items:['走廊','馬桶或小便斗','洗手台、鏡子','地板、天花板','垃圾桶內垃圾','工具間'].map(n=>({n})),cls:nums('701 703 707 709 714 802 805 809 811 813 816 817 818 902 904 905 908 913')}]},
 {id:'palace',n:'紫禁城',sub:'辦公室、專科教室',k:'office',max:5,codes:[['C1','桌椅凌亂'],['C2','門窗(溝)髒'],['C3','掃具排放凌亂'],['C4','內、外地板有垃圾'],['C5','黑板未擦'],['C6','桌面檯面未擦'],['C7','走廊排水溝道有灰塵/垃圾'],['C8','垃圾桶內垃圾過多未傾倒'],['C9','其他']],tip:'教室沒開的話，從窗戶往內看，並巡視外面走廊。資源回收中午倒，一般垃圾下午倒。',
  groups:[{win:5,items:['內外走廊','門窗','垃圾桶、掃具排放','內部地板、黑板、桌面'].map(n=>({n})),cls:nums('702 710 716 718 804 810 812 814 901 907 910 911 912 914 915 916 918')}]},
-{id:'star',n:'流星花園',sub:'室外、樓梯',k:'garden',max:10,codes:[['B1','走道/碎石路有垃圾'],['B2','樹叢內有垃圾'],['B3','樓梯有人為垃圾'],['B4','樓梯未清掃(有灰塵、污漬)'],['B5','盆栽內有垃圾'],['B6','掃具未排放整齊'],['B7','落葉堆積太多未掃除'],['B8','其他']],tip:'掃具亂丟要扣分，扣在任何項目都可以，記得選缺點代碼。',
+{id:'star',n:'流星花園',sub:'室外、樓梯',k:'garden',max:10,codes:[['B1','走道/碎石路有垃圾'],['B2','樹叢內有垃圾'],['B3','樓梯有人為垃圾'],['B4','樓梯未清掃(有灰塵、污漬)'],['B5','盆栽內有垃圾'],['B6','掃具未排放整齊'],['B7','落葉堆積太多未掃除'],['B8','其他']],tip:'掃具亂丟要扣分，扣在任何項目都可以，記得選缺點。',
  groups:[{t:'A組（掃落葉）',win:3,ww:3,items:['走道、碎石子路','花圃、盆栽、樹叢'].map(n=>({n})),cls:nums('704 705 708 711 712 713 717 801 803 906 909 917')},
  {t:'B組（樓梯、地板）',win:2,ww:2,items:['樓梯、地板、公佈欄','磁磚地污漬'].map(n=>({n})),cls:nums('706 715 806 807 808 815 903')}]},
 ...[7,8,9].map(y=>({id:'room'+y,n:'教室整潔',sub:'七八九'[y-7]+'年級',k:'room',max:5,teach:1,codes:ROOM_CODES,groups:[{items:ROOM_ITEMS,cls:grade(y)}]})),
@@ -267,7 +269,10 @@ function vItem(it){const x=cur(),v=x.v[it.i],M=S[sid].max;return `<section class
 const isOther=(s,k)=>s.codes.some(([a,b])=>a===k&&b==='其他');
 const showOther=(s,x)=>x.codes.some(k=>isOther(s,k))||!s.codes.some(c=>c[1]==='其他');
 const pics=(ph,del)=>ph.length?`<div class="photos">${ph.map((p,j)=>`<figure><img src="${P.src(p.id)}" data-pid="${esc(p.id)}" alt="${tm(p.at)} 拍的照片" data-a="zoom" loading="lazy">${tm(p.at)}${del?`<button data-a="delpic" data-v="${j}">移除</button>`:''}</figure>`).join('')}</div>`:'';
-function vCodes(){const s=S[sid],x=cur();return `<section class="item" id="codes"><h2 style="margin-top:0">缺點代碼</h2><div class="codes">${s.codes.map(([k,t])=>`<button data-a="code" data-v="${k}" aria-pressed="${x.codes.includes(k)}">${t}</button>`).join('')}</div>
+// 按鈕依字數排：短的一行三個、中的兩個、長的獨占一行；只影響畫面順序
+const size=t=>{const n=[...t].reduce((a,c)=>a+(c<'\x7f'?.5:1),0);return n<=7?'s3':n<=10.5?'s2':'s1'};
+const bySize=l=>['s3','s2','s1'].flatMap(z=>l.filter(c=>size(c[1])===z).sort((a,b)=>(a[1]==='其他')-(b[1]==='其他')));
+function vCodes(){const s=S[sid],x=cur();return `<section class="item" id="codes"><h2 style="margin-top:0">缺點</h2><div class="codes">${bySize(s.codes).map(([k,t])=>`<button class="${size(t)}" data-a="code" data-v="${k}" aria-pressed="${x.codes.includes(k)}">${t}</button>`).join('')}</div>
 <div class="ot">${showOther(s,x)?`<input type="text" id="oth" maxlength="200" placeholder="其他原因，請寫清楚" aria-label="其他原因" value="${esc(x.other)}">`:''}<label class="btn">拍照<input type="file" id="pic" accept="image/*" capture="environment" aria-label="拍照"></label></div><p id="pm" class="err sm" role="status"></p>${pics(x.photos,true)}</section>`}
 function vClass(){const s=S[sid],g=groupOf(s,cid),l=clsOf(s);return `<p class="crumb">${rName(s,slot)}，兩人合計 ${l.length-missing(s,slot).length} / ${l.length} 班</p><div class="hero ${s.k}"><div><h1>${cid}班</h1>${g.t||nameOf(s)}</div>${ART[s.k]}</div>
 <p id="mate" class="sm err" role="status">${mateNote()}</p>${need(sid,cid,D.date,slot).map(vItem).join('')}${vCodes()}<p class="date">合計 <span id="tot">${sgn(part(cid))}</span></p><p id="m" class="err" role="alert"></p><div class="row act"><button class="go" data-a="fwd">評完了，確認這一班</button><button data-a="map" style="min-height:54px">先跳到別班</button></div>`}
