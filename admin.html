@@ -66,7 +66,7 @@ header:has(~main .item){padding-block:8px}main:has(.item){padding-top:0;padding-
 </style></head><body>
 <header><b>環境衛生評分後台</b><button id="sync" class="pill">重新讀取</button></header>
 <main id="app"><p class="msg">載入中…</p></main>
-<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 10:58</p>
+<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 11:03</p>
 <dialog id="net" class="cfm" aria-label="連線"></dialog>
 <dialog id="dlg"><img class="big" alt="評分照片放大"><button>關閉</button></dialog>
 <dialog id="cc" class="cfm" aria-label="確認這一班的分數"></dialog>
@@ -251,8 +251,8 @@ const hm=t=>tm(t).slice(0,5);
 const cntOf=k=>{if(!live.list)return '';const o=others(k),a=o.filter(active).length,d=o.filter(p=>p.done).length;return [a?`${a} 人正在評`:'',d?`${d} 人已送出`:''].filter(Boolean).join('，')||'還沒有人評'};
 const rsText=p=>p.rs.map(([s,sl,n])=>S[s]?`${[S[s].teach?S[s].sub:'',sl==null?'':SLOTS[sl]?.[0]].filter(Boolean).join('')||S[s].n} 評了 ${n.length} 班`:'').filter(Boolean).join('、');
 const pState=p=>p.done?'已評完送出':p.age>=STALE?'很久沒更新，可能沒有網路':'正在評';
-function liveIn(){const k=lockK()||fork?.k;if(live.off&&!live.list)return `<span class="soft">${live.off}</span>`;if(!live.list)return '<span class="soft">正在讀取同路線的進度…</span>';const o=others(k),n=o.filter(active).length+(D?.submittedAt&&progOf(D).done?0:1);
-return `<b>這條路線現在 ${n} 人在評${n===1?'（只有你）':'（包含你）'}</b>${o.map(p=>`<br>${p.k}班 ${p.n}號 ${esc(p.name)}${p.id===D?.id?'（另一台平板）':''}：<b class="${p.done?'okt':''}">${pState(p)}</b>${rsText(p)?`，${esc(rsText(p))}`:''}${curText(p)}<span class="soft">（${hm(p.t)} 更新）</span>`).join('')}${live.off?`<br><span class="soft">${live.off}上面是 ${hm(live.at)} 的進度。</span>`:''}`}
+function liveIn(){const k=lockK()||fork?.k;if(live.off&&!live.list)return `我：${who(D)} ${esc(D.name)}<br><span class="soft">${live.off}</span>`;if(!live.list)return `我：${who(D)} ${esc(D.name)}<br><span class="soft">正在讀取同路線的進度…</span>`;const o=others(k),n=o.filter(active).length+(D?.submittedAt&&progOf(D).done?0:1);
+return `<b>這條路線現在 ${n} 人在評${n===1?'（只有你）':'（包含你）'}</b><br>我：${who(D)} ${esc(D.name)}${o.map(p=>`<br>隊友：${who(p)} ${esc(p.name)}${p.id===D?.id?'（另一台平板）':''}，<b class="${p.done?'okt':''}">${pState(p)}</b>${rsText(p)?`，${esc(rsText(p))}`:''}${curText(p)}<span class="soft">（${hm(p.t)} 更新）</span>`).join('')}${live.off?`<br><span class="soft">${live.off}上面是 ${hm(live.at)} 的進度。</span>`:''}`}
 const vLive=()=>`<p class="live sm" id="live" role="status">${liveIn()}</p>`;
 function progOf(e){const rs=routes(e).map(r=>[r.s.id,r.sl,clsOf(r.s).filter(c=>doneC(e,r.s.id,c,r.sl)),r.all]),mine=e===D&&['sheet','cls'].includes(view)&&sid;if(mine&&!rs.some(r=>r[0]===sid&&r[1]===slot))rs.push([sid,slot,[],clsOf(S[sid]).length]);
 for(const id of new Set(rs.map(r=>r[0]))){const l=clsOf(S[id]).filter(c=>slotsOf(id,e.date).some(sl=>doneC(e,id,c,sl)));if(l.length)rs.push(['~'+id,null,l.map(c=>pack(e,S[id],c)),l.length])}
@@ -300,7 +300,7 @@ const bySize=l=>['s3','s2','s1'].flatMap(z=>l.filter(c=>size(c[1])===z).sort((a,
 function vCodes(){const s=S[sid],x=cur();return `<section class="item" id="codes"><h2 style="margin-top:0">缺點</h2><div class="codes">${bySize(s.codes).map(([k,t])=>`<button class="${size(t)}" data-a="code" data-v="${k}" aria-pressed="${x.codes.includes(k)}">${t}</button>`).join('')}</div>
 <div class="ot">${showOther(s,x)?`<input type="text" id="oth" maxlength="200" placeholder="其他原因，請寫清楚" aria-label="其他原因" value="${esc(x.other)}">`:''}<label class="btn">拍照<input type="file" id="pic" accept="image/*" capture="environment" aria-label="拍照"></label></div><p id="pm" class="err sm" role="status"></p>${pics(x.photos,true)}</section>`}
 // 評分中也看得到隊友評到哪裡
-function crumb(){const s=S[sid],l=clsOf(s),m=missing(s,slot),o=others(s.k);return `${rName(s,slot)}，兩人合計 ${l.length-m.length} / ${l.length} 班${o.map(p=>`<br><span class="sm soft">隊友 ${esc(p.name)}：${p.done?'已評完送出':p.age>=STALE?'很久沒更新':'評了 '+p.rs.filter(r=>r[0]===sid&&r[1]===slot).reduce((a,r)=>a+r[2].length,0)+' 班'}${curText(p)}</span>`).join('')}`}
+function crumb(){const s=S[sid],l=clsOf(s),m=missing(s,slot),o=others(s.k);return `${rName(s,slot)}，兩人合計 ${l.length-m.length} / ${l.length} 班<br><span class="sm">我：${who(D)} ${esc(D.name)}，評了 ${l.filter(c=>doneC(D,sid,c,slot)).length} 班</span>${o.map(p=>`<br><span class="sm soft">隊友：${who(p)} ${esc(p.name)}，${p.done?'已評完送出':p.age>=STALE?'很久沒更新':'評了 '+p.rs.filter(r=>r[0]===sid&&r[1]===slot).reduce((a,r)=>a+r[2].length,0)+' 班'}${curText(p)}</span>`).join('')}`}
 function vClass(){const s=S[sid],g=groupOf(s,cid),l=clsOf(s);return `<p class="crumb" id="crumb">${crumb()}</p><div class="hero ${s.k}"><div><h1>${cid}班</h1>${g.t||nameOf(s)}</div>${ART[s.k]}</div>
 <p id="mate" class="sm err" role="status">${mateNote()}</p>${need(sid,cid,D.date,slot).map(vItem).join('')}${vCodes()}<p class="date">合計 <span id="tot">${sgn(part(cid))}</span></p><p id="m" class="err" role="alert"></p><div class="row act"><button class="go" data-a="fwd">評完了，確認這一班</button><button data-a="map" style="min-height:54px">先跳到別班</button></div>`}
 function vDone(){return `<div class="done"><h1>評分完成，謝謝你</h1><p id="sent" role="status"></p></div><p>${esc(who(D))} ${esc(D.name)}，${tm(D.updatedAt||D.submittedAt)} 送出</p>${routes(D).map(r=>`<p><span class="tag ${r.s.k}">${rName(r.s,r.sl)}</span> ${r.n} 班</p>`).join('')}
