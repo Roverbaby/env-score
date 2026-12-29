@@ -63,10 +63,11 @@ header:has(~main .item){padding-block:8px}main:has(.item){padding-top:0;padding-
 .item.sc .slide{margin-top:4px}.sc .top button{min-height:34px}
 @media (max-width:600px){.crumb{margin:0 0 6px}.hero:has(~.item) div{padding:5px 14px;line-height:1.3}.hero:has(~.item) h1{font-size:24px}.hero:has(~.item) svg{height:50px}}
 .maze .bz{border:3px dashed #2f7fc1;color:#17405f;background:#fff}.todo{margin:0 0 12px}
+.cnt{font-weight:400;font-size:14px;line-height:1.35;display:block;margin-top:4px}.pp{display:block;background:#fff;color:#1d1513;border-radius:8px;padding:3px 8px;margin-top:4px;overflow-wrap:anywhere}.pp.full{background:var(--gold);font-weight:700}
 </style></head><body>
 <header><b>環境衛生評分</b><button id="sync" class="pill">…</button></header>
 <main id="app"><p class="msg">載入中…</p></main>
-<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 11:03</p>
+<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 11:05</p>
 <dialog id="net" class="cfm" aria-label="連線"></dialog>
 <dialog id="dlg"><img class="big" alt="評分照片放大"><button>關閉</button></dialog>
 <dialog id="cc" class="cfm" aria-label="確認這一班的分數"></dialog>
@@ -134,7 +135,7 @@ function src(id){if(urls[id])return urls[id];read('photos',id).then(p=>{if(p){ur
 let tt=0,ticking=false,again=false,drops=[];
 async function beat(){clearTimeout(tt);if(ticking){again=true;return}const d=app.draft(),c=NET.cfg();
 if((d||drops.length)&&!document.hidden){if(!c.api||!c.key)app.onLive({off:'這台平板還沒設定連線，看不到別人的進度。'});else{ticking=true;const x=drops;try{const r=await NET.call('prog',{me:d?app.progOf(d):{dev},drop:x},20000);drops=drops.filter(i=>!x.includes(i));app.onLive({list:r.list.map(p=>({...p,age:r.now-p.t})),at:Date.now(),off:''})}catch(e){app.onLive({off:e?.code==='offline'?'現在沒有網路，看不到別人的最新進度。':'現在讀不到別人的進度。'})}finally{ticking=false}}}
-clearTimeout(tt);tt=setTimeout(beat,again?500:10000);again=false}
+clearTimeout(tt);tt=setTimeout(beat,again?500:app.fast()?5000:10000);again=false}
 const drop=id=>{drops=[...drops,id];tick()};
 const tick=()=>{clearTimeout(tt);tt=setTimeout(beat,300)};
 function dialog(){const c=NET.cfg(),need=!c.api||!c.key||error==='key';$('#net').innerHTML=`<h2>上傳狀態</h2><p>${pend.size?`${pend.size} 筆還沒上傳，請不要刪除這個 App。`:''}</p><p id="syncmsg" role="status"></p>
@@ -247,7 +248,7 @@ function vLogin(){const ks=duty(),m=monday(today);if(ks.length===1)L.k=ks[0];ret
 <h2>號碼</h2><div class="grid g7">${btns('n',range(31).map(i=>[i,i]),L.n)}</div>
 <h2><label for="nm">姓名</label></h2><input type="text" id="nm" maxlength="20" autocomplete="off" placeholder="輸入你的名字" value="${esc(L.name)}">
 <p id="m" class="err" role="alert"></p><p><button class="go" data-a="ask" ${busy||!ks.length?'disabled':''}>${busy?'登入中…':'填好了，確定'}</button></p><section id="today"></section>`}
-function vSheets(){return `<p class="date">${full(D.date)}</p><h1>選你負責的路線</h1><p>${esc(who(D))} ${esc(D.name)}<span class="soft">，${tm(D.loginAt)} 登入。選了開始評分後，就只走這一條。</span></p>
+function vSheets(){return `<p class="date">${full(D.date)}</p><h1>選你負責的路線</h1><p>${esc(who(D))} ${esc(D.name)}<span class="soft">，${tm(D.loginAt)} 登入。選了開始評分後，就只走這一條。</span></p><p id="cntoff" class="soft sm">${live.off}</p>
 <div class="sheets">${Object.keys(KIND).map(id=>{const s=S[id];return `<button class="${s.k}" data-a="${s.teach?'fork':'route'}" data-v="${s.teach?s.k:id}">${ART[s.k]}<div><strong>${s.n}</strong>${s.teach?'七、八、九年級':s.sub}<br><span class="cnt" data-cnt="${s.k}">${cntOf(s.k)}</span></div></button>`}).join('')}</div>
 <div class="row" style="margin-top:20px"><button data-a="quit">換人評分</button></div><div id="q"></div>`}
 // ---- 即時進度：只有連線時會更新 ----
@@ -286,7 +287,8 @@ const sigOf=()=>D?JSON.stringify([(live.list||[]).filter(p=>p.id!==D.id||p.dev!=
 const STALE=6e5,active=p=>!p.done&&p.age<STALE,// 同一個人換過平板會有兩筆，合成一筆看
 merged=l=>{const o={};for(const p of [...l].sort((a,b)=>a.t-b.t)){const q=o[p.id],rs=q?q.rs.map(r=>[...r]):[];for(const r of p.rs){const h=rs.find(x=>x[0]===r[0]&&x[1]===r[1]);h?h[2]=[...new Set([...h[2],...r[2]])]:rs.push(r)}o[p.id]={...p,rs}}return Object.values(o)},mates=k=>merged(live.list||[]).filter(p=>p.route===k),others=k=>merged((live.list||[]).filter(p=>p.id!==D?.id||p.dev!==P.dev)).filter(p=>p.route===k);
 const hm=t=>tm(t).slice(0,5);
-const cntOf=k=>{if(!live.list)return '';const o=others(k),a=o.filter(active).length,d=o.filter(p=>p.done).length;return [a?`${a} 人正在評`:'',d?`${d} 人已送出`:''].filter(Boolean).join('，')||'還沒有人評'};
+// 選路線的畫面：每條路線上已經有誰
+const cntOf=k=>{if(!live.list)return '';const l=others(k).filter(p=>p.done||active(p)||p.rs.some(r=>r[2].length));return l.length?l.map(p=>`<span class="pp"><b>${who(p)} ${esc(p.name)}</b> ${p.done?'✓ 已送出':active(p)?(p.rs.some(r=>r[2].length)?'正在評':'已選這條'):'很久沒更新'}</span>`).join('')+(l.length>1?'<span class="pp full">已有 2 人以上</span>'.replace('2 人以上',`${l.length} 人`):''):'還沒有人選'};
 const rsText=p=>p.rs.map(([s,sl,n])=>S[s]?`${[S[s].teach?S[s].sub:'',sl==null?'':SLOTS[sl]?.[0]].filter(Boolean).join('')||S[s].n} 評了 ${n.length} 班`:'').filter(Boolean).join('、');
 const pState=p=>p.done?'已評完送出':p.age>=STALE?'很久沒更新，可能沒有網路':'正在評';
 function liveIn(){const k=lockK()||fork?.k;if(live.off&&!live.list)return `我：${who(D)} ${esc(D.name)}<br><span class="soft">${live.off}</span>`;if(!live.list)return `我：${who(D)} ${esc(D.name)}<br><span class="soft">正在讀取同路線的進度…</span>`;const o=others(k),n=o.filter(active).length+(D?.submittedAt&&progOf(D).done?0:1);
@@ -298,7 +300,7 @@ const l=e.log.filter(x=>x.what!=='再次登入').at(-1);return{id:e.id,dev:P.dev
 const mateNote=()=>{const p=mateOf(sid,slot)[cid];if(p){const o=both(S[sid],slot)[cid].filter(e=>!e.me&&e.v);return `${esc(p.name)} 已經評過這一班了${o.length?`（合計 ${sg(joint(S[sid],cid,slot,o))}）`:''}，你可以按「先跳到別班」。兩個人都評的話會取平均。`}return busyOf(sid,slot).has(cid)?`${esc(busyOf(sid,slot).get(cid))} 也正在評這一班。`:''};
 function onLive(x){const was=sigOf();live={...live,...x};if(x.list&&!P.admin)try{localStorage.setItem('env-live',JSON.stringify({day:today,list:live.list,at:live.at}))}catch{}
 if(['sheet','fork','review','sum'].includes(view)&&was!==sigOf()&&!$('#q')?.innerHTML)return draw();
-const el=$('#live');if(el)el.innerHTML=liveIn();const m=$('#mate');if(m)m.innerHTML=mateNote();if($('#crumb'))$('#crumb').innerHTML=crumb();app.querySelectorAll('[data-cnt]').forEach(e=>e.textContent=cntOf(e.dataset.cnt));const p=$('#prog');if(p)p.innerHTML=progIn()}
+const el=$('#live');if(el)el.innerHTML=liveIn();const m=$('#mate');if(m)m.innerHTML=mateNote();if($('#crumb'))$('#crumb').innerHTML=crumb();app.querySelectorAll('[data-cnt]').forEach(e=>e.innerHTML=cntOf(e.dataset.cnt));if($('#cntoff'))$('#cntoff').textContent=live.off;const p=$('#prog');if(p)p.innerHTML=progIn()}
 // 後台的即時進度：五條路線，每條兩個人
 function progIn(){if(!live.list)return `<p class="msg">${live.off||'載入中…'}</p>`;const l=merged(live.list),sent=l.filter(p=>p.done).length;return `<p class="date">已送出 ${sent} 人，正在評 ${l.filter(active).length} 人<span class="soft sm">　應有 10 人，每 15 秒更新${live.off?'。'+live.off:''}</span></p><div class="lanes">${Object.entries(KIND).map(([id,k])=>{const m=mates(k),by={};for(const p of m)for(const r of p.rs){const o=by[r[0]+'|'+(r[1]??'')]??={s:r[0],sl:r[1],c:new Set};r[2].forEach(c=>o.c.add(c))}
 return `<section class="lane"><h2><span class="tag ${k}">${S[id].n}</span> ${m.length} / 2 人</h2>${Object.values(by).filter(o=>S[o.s]).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:a.sl-b.sl).map(o=>{const all=clsOf(S[o.s]),mi=all.filter(c=>!o.c.has(c)),n=all.length-mi.length;return `<p><b>${S[o.s].teach?`${S[o.s].sub}${o.sl==null?'':SLOTS[o.sl][0]}　`:''}${mi.length?`${n} / ${all.length} 班`:'<span class="okt">全部評完</span>'}</b><progress max="${all.length}" value="${n}" aria-label="${n} / ${all.length} 班"></progress>${mi.length?`<span class="sm">還沒評：${mi.join('、')}</span>`:''}</p>`}).join('')}${m.map(p=>`<p class="sm"><b>${p.k}班 ${p.n}號 ${esc(p.name)}</b>　<b class="${p.done?'okt':p.age>=STALE?'err':''}">${pState(p)}</b>${p.rs.length?`，${esc(rsText(p))}`:''}<span class="soft">（${hm(p.t)} 更新）</span></p>`).join('')||'<p class="soft">還沒有人開始</p>'}</section>`}).join('')}</div><p class="soft sm">一班只要有一個人評過就算完成。平板沒有網路時不會更新，等連上網才會補上。</p>`}
@@ -440,12 +442,12 @@ let queue=Promise.resolve();const save=(path,data,sel)=>{err('儲存中…',sel)
 const setTeach=v=>{const wk=monday(A.date);teach[wk+'_'+A.s]=v;return save(`teach/${wk}_${A.s}`,{wk,s:A.s,v},'#am')};
 app.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,sec=b.closest('[data-i]'),i=sec?+sec.dataset.i:0;
 if(a==='k'||a==='n'){L[a]=+v;draw();app.querySelector(`[data-a="${a}"][data-v="${v}"]`)?.focus({preventScroll:true})}else if(a==='ask')ask();else if(a==='submit')submit();
-else if(a==='fork'){fork={k:v};view='fork';draw(1)}else if(a==='repick'){if(!routes(D).length){D.route=null;fork=null;keep()}view='sheets';draw(1);P.tick()}
+else if(a==='fork'){if(lockK()&&lockK()!==v)return;D.route=v;keep();fork={k:v};view='fork';draw(1);P.tick()}else if(a==='repick'){if(!routes(D).length){P.drop(D.id);D.route=null;fork=null;keep()}view='sheets';draw(1);P.tick()}
 else if(a==='route'){sid=v;slot=b.dataset.slot?+b.dataset.slot:null;if(lockK()&&lockK()!==S[v].k)return;D.route=S[v].k;keep();view='sheet';draw(1);P.tick()}else if(a==='review'){const bad=halfOf()[0];if(!routes(D).length)return;if(bad&&!live.off){D.route=bad.s.k;keep();view='sheets'}else view='review';draw(1)}else if(a==='me'){L={k:D.k,n:D.n,name:D.name};view='me';draw(1)}else if(a==='saveme')saveMe();
 else if(a==='fix'){sid=b.dataset.s;slot=b.dataset.slot?+b.dataset.slot:null;openCls(v)}
 else if(a==='map'){view='sheet';draw(1);P.tick()}else if(a==='cls'){openCls(v);P.tick()}
 else if(a==='fwd'){const miss=need(sid,cid,D.date,slot).filter(it=>cur().v[it.i]==null);if(miss.length){err(`還沒評：${miss.map(it=>it.n).join('、')}。評完才能確認。`);const el=app.querySelector(`[data-i="${miss[0].i}"]`);el.scrollIntoView({block:'center'});return}if(up)return err('照片還在儲存，請等一下再確認。');confirmCls()}
-else if(a==='drop'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='這條路線的分數會清掉，再按一次確定';return}for(const c of clsOf(S[sid])){const x=ent(D,sid,c);if(!x)continue;if(slot==null)delete D.sheets[sid][c];else{SLOTS[slot][1].forEach(i=>{x.v[i]=x.at[i]=x.ed[i]=null});unok(x);x.codes=x.codes.filter(k=>!SLOTS[slot][2].includes(k));if(x.v.every(v=>v==null))delete D.sheets[sid][c]}}log('清掉路線','',rName(S[sid],slot));if(!routes(D).length)D.route=null;keep();autosave();P.tick();view='sheets';draw(1)}else if(a==='sheets'){view='sheets';draw(1)}
+else if(a==='drop'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='這條路線的分數會清掉，再按一次確定';return}for(const c of clsOf(S[sid])){const x=ent(D,sid,c);if(!x)continue;if(slot==null)delete D.sheets[sid][c];else{SLOTS[slot][1].forEach(i=>{x.v[i]=x.at[i]=x.ed[i]=null});unok(x);x.codes=x.codes.filter(k=>!SLOTS[slot][2].includes(k));if(x.v.every(v=>v==null))delete D.sheets[sid][c]}}log('清掉路線','',rName(S[sid],slot));if(!routes(D).length){P.drop(D.id);D.route=null}keep();autosave();P.tick();view='sheets';draw(1)}else if(a==='sheets'){view='sheets';draw(1)}
 else if(a==='next'){if(D&&!routes(D).some(r=>r.n))P.drop(D.id);D=null;fork=null;keep();L={k:0,n:0,name:''};view='login';draw(1)}
 else if(a==='sum'){sumBack=view;view='sum';draw(1);P.tick()}else if(a==='back'){view=sumBack;draw(1)}
 else if(a==='quit')$('#q').innerHTML='<div class="msg"><p>按過「確定」的班級都已經存好，用同一個班級和號碼登入就能繼續。還沒按確定的那一班不會保留。確定換人嗎？</p><div class="row"><button data-a="next">確定換人</button><button data-a="sheets">繼續評分</button></div></div>';
@@ -473,7 +475,7 @@ const ready=(async()=>{[db,assets]=await Promise.all([use('db'),use('assets')]);
 db.collection('weeks').onSnapshot(s=>{weeks=Object.fromEntries(s.docs.filter(d=>d.data().ks).map(d=>[d.id,copyOf(d.data().ks)]));weeksOk=true;if((view==='login'||(view==='admin'&&A.tab==='weeks'))&&!typing()&&!$('#cf').open)draw()},()=>{weeksOk=true;if(view==='login'){draw();err('讀不到排班，先用輪值表的班級。')}})})();
 let lastC=cols();addEventListener('resize',()=>{if(cols()!==lastC){lastC=cols();if(view==='sheet')draw()}});
 if(P.admin)ready.then(()=>go('admin'));else draw();
-P.start({redraw:()=>{if((view==='login'||view==='done')&&!typing()&&!$('#cf').open)draw()},draft:()=>D,sheetRows,progOf,onLive});
+P.start({fast:()=>view==='sheets',redraw:()=>{if((view==='login'||view==='done')&&!typing()&&!$('#cf').open)draw()},draft:()=>D,sheetRows,progOf,onLive});
 }
 </script>
 <script>if('serviceWorker' in navigator){const w=navigator.serviceWorker,had=!!w.controller;let nw=false;const go=()=>{if(nw&&!document.querySelector('.item,dialog[open]')&&!document.activeElement?.matches('input'))location.reload()};w.addEventListener('controllerchange',()=>{if(had){nw=true;go()}});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();r.update().catch(()=>{})}})).catch(()=>{})}</script></body></html>
