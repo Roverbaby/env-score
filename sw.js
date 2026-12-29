@@ -1,5 +1,5 @@
 // 先用平板裡存好的檔案，沒網路或網路很慢都能馬上打開；檔案有更新時版本號會變，頁面會自動換新
-const C='env2-ad823d48be',F=['./',...["index.html", "config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]];
+const C='env2-ddca29a3a9',F=['./',...["index.html", "config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // env- 開頭是 12/28 以前的版本，頁面不會自己換新，所以由這裡直接重新載入
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{
