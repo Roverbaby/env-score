@@ -33,7 +33,6 @@ input[type=text],input[type=date],input[type=number],select{font:inherit;color:v
 .item{border-bottom:1.5px solid var(--line);padding:18px 0}.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.top h2{margin:0}
 .val{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.val.none{font-size:18px;color:var(--soft);font-weight:500;flex:none}
 .slide{display:grid;grid-template-columns:52px 1fr 52px;gap:12px;align-items:center;margin:10px 0 4px}.slide button{font-size:24px;padding:0}input[type=range]{width:100%;height:44px;accent-color:var(--main);margin:0}
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.nums button{padding:0;border-radius:8px}
 .codes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.codes button{flex:1 1 100%;text-align:center;padding:2px;font-size:15px;line-height:1.25}.codes .s3{flex-basis:calc(33.3% - 5px)}.codes .s2{flex-basis:calc(50% - 3px)}
 @media (max-width:389px){.codes button{font-size:14px}}
 @media (min-width:700px){.codes button{font-size:17px}.codes .s2{flex-basis:calc(33.3% - 5px)}.codes .s1{flex-basis:calc(50% - 3px)}}
@@ -60,10 +59,13 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);max-wid
 @media (max-width:600px),(max-height:820px){.hero:has(~.item) div{padding:8px 16px}.hero:has(~.item) h1{font-size:28px}.hero:has(~.item){align-items:stretch}.hero:has(~.item) svg{height:64px;width:auto;justify-self:end}
 header:has(~main .item){padding-block:8px}main:has(.item){padding-top:0;padding-bottom:24px}.item{padding:10px 0}.item .codes{margin-bottom:8px}.item .val:not(.none){font-size:30px}.item .slide{margin:4px 0 2px}.item h2{margin-bottom:6px}}
 .both th,.both td{text-align:left;vertical-align:top}.both td:nth-child(2){text-align:right}.maze b{line-height:1.1}.maze span{line-height:1.15}
+.sc,.item.sc{padding:7px 0 5px}.sc .top{align-items:center;min-height:36px;gap:8px}.item.sc h2{margin:0 auto 0 0;font-size:18px;line-height:1.25}.item.sc .val:not(.none){font-size:28px;min-width:56px;text-align:right}.sc .val.none{font-size:15px}.sc .top button{min-height:36px;padding:0 12px}.item.sc .slide{margin:0;grid-template-columns:44px 1fr 44px}.sc .slide button{min-height:40px}.sc input[type=range]{height:40px}
+.item.sc .slide{margin-top:4px}.sc .top button{min-height:34px}
+@media (max-width:600px){.crumb{margin:0 0 6px}.hero:has(~.item) div{padding:5px 14px;line-height:1.3}.hero:has(~.item) h1{font-size:24px}.hero:has(~.item) svg{height:50px}}
 </style></head><body>
 <header><b>環境衛生評分後台</b><button id="sync" class="pill">重新讀取</button></header>
 <main id="app"><p class="msg">載入中…</p></main>
-<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 10:35</p>
+<p class="soft sm" style="text-align:center;margin:0;padding-bottom:16px">版本 12/29 10:46</p>
 <dialog id="net" class="cfm" aria-label="連線"></dialog>
 <dialog id="dlg"><img class="big" alt="評分照片放大"><button>關閉</button></dialog>
 <dialog id="cc" class="cfm" aria-label="確認這一班的分數"></dialog>
@@ -285,10 +287,8 @@ ${nx?`<button class="go" data-a="cls" data-v="${nx}">${on?'繼續評':'開始評
 ${nx&&live.off&&on?`<p class="sm">沒有網路時看不到夥伴最新的進度。先和夥伴對一下，都評完了就可以結束。</p><button data-a="review">夥伴也評完了，準備送出</button>`:''}
 ${s.tip&&nx?`<p class="msg sm">${s.tip}</p>`:''}<div class="row" style="margin-top:14px">${nx&&s.teach?`<button data-a="sheets">換年級${slot==null?'':'或時段'}</button>`:''}${nx?on?'<button data-a="drop">清掉這條路線重來</button>':routes(D).length?'':'<button data-a="repick">選錯了，重選路線</button>':''}${sumBtn()}<button data-a="quit">換人評分</button></div><div id="q"></div>`}
 const cur=()=>D.sheets[sid][cid];
-function vItem(it){const x=cur(),v=x.v[it.i],M=S[sid].max;return `<section class="item" data-i="${it.i}"><div class="top"><h2>${it.n}</h2><span class="val ${v==null?'none':''}">${v==null?'尚未評分':sgn(v)}</span></div>
-<div class="slide"><button data-a="step" data-v="-0.5" aria-label="減 0.5 分">−</button><input type="range" id="r${it.i}" min="${-M}" max="${M}" step="0.5" value="${v??0}" aria-label="${it.n}分數"><button data-a="step" data-v="0.5" aria-label="加 0.5 分">+</button></div>
-<div class="nums">${range(2*M+1).map(i=>i-1-M).map(n=>`<button data-a="num" data-v="${n}" aria-pressed="${v===n}">${sgn(n)}</button>`).join('')}</div>
-<p class="soft sm">${x.at[it.i]?`評分時間 ${tm(x.at[it.i])}${x.ed[it.i]?`，最後修改 ${tm(x.ed[it.i])}`:''}`:''}</p></section>`}
+function vItem(it){const x=cur(),v=x.v[it.i],M=S[sid].max;return `<section class="item sc" data-i="${it.i}"><div class="top"><h2>${it.n}</h2>${v==null?'<span class="val none">未評</span><button data-a="num" data-v="0">0 分</button>':`<span class="soft sm">${tm(x.ed[it.i]||x.at[it.i]).slice(0,5)}</span><span class="val">${sgn(v)}</span>`}</div>
+<div class="slide"><button data-a="step" data-v="-0.5" aria-label="減 0.5 分">−</button><input type="range" id="r${it.i}" min="${-M}" max="${M}" step="0.5" value="${v??0}" aria-label="${it.n}分數"><button data-a="step" data-v="0.5" aria-label="加 0.5 分">+</button></div></section>`}
 const isOther=(s,k)=>s.codes.some(([a,b])=>a===k&&b==='其他');
 const showOther=(s,x)=>x.codes.some(k=>isOther(s,k))||!s.codes.some(c=>c[1]==='其他');
 const pics=(ph,del)=>ph.length?`<div class="photos">${ph.map((p,j)=>`<figure><img src="${P.src(p.id)}" data-pid="${esc(p.id)}" alt="${tm(p.at)} 拍的照片" data-a="zoom" loading="lazy">${tm(p.at)}${del?`<button data-a="delpic" data-v="${j}">移除</button>`:''}</figure>`).join('')}</div>`:'';
@@ -416,6 +416,8 @@ else if(a==='hundred'){const t=copyOf(teach[monday(A.date)+'_'+A.s]||{});for(con
 else if(a==='xls')excel(b);else if(a==='copy'){const s=S[A.s],x=weekTable().map(({g,head,rows})=>[[nameOf(s)+(g.t||'')],head,...rows.map(r=>r.cells)].map(r=>r.join('\t')).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(x);err('已複製，到 Excel 按貼上','#cm')}catch{err('這個瀏覽器不能複製，請直接選取表格','#cm')}}
 else if(a==='del'){if(b.dataset.ok){try{await db.doc('evals/'+v).delete()}catch{b.textContent='刪除失敗，再按一次'}}else{b.dataset.ok=1;b.textContent='確定刪除？再按一次'}}});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='nm')L.name=t.value;else if(t.type==='range'){const o=t.closest('.item').querySelector('.val');o.className='val';o.textContent=sgn(+t.value)}else if(t.id==='oth'){cur().other=t.value;unok(cur());keep()}});
+// 還沒評時直接點滑桿中間的 0，數值沒變不會有 change，放開手指後補上
+app.addEventListener('pointerup',e=>{const t=e.target;if(t.type==='range')setTimeout(()=>{if(t.isConnected&&view==='cls'&&cur().v[+t.id.slice(1)]==null)setV(+t.id.slice(1),+t.value)},80)});
 app.addEventListener('change',e=>{const t=e.target;if(t.type==='range')setV(+t.id.slice(1),+t.value);else if(t.id==='oth')log(lab(),'','其他原因：'+t.value),keep();
 else if(t.id==='pic'&&t.files[0]){photo(t.files[0]);t.value=''}else if(t.id==='ad'&&t.value){t.blur();A.date=t.value;watch()}else if(t.id==='as'){A.s=t.value;t.blur();draw()}
 else if(t.dataset.adj){const k=A.date+'_'+A.s,v={...adj[k]};if(t.value==='')delete v[t.dataset.adj];else v[t.dataset.adj]=+t.value;adj[k]=v;save('adj/'+k,{date:A.date,wk:monday(A.date),s:A.s,v},'#am');refresh()}
